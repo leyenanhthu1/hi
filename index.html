@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NamMoADiDaPhat – Gửi file, ôn thi ngay</title>
+<meta name="claude:search" content="Trang giới thiệu NamMoADiDaPhat, công cụ ôn thi cho học sinh. Chọn hoặc thả file .txt để tạo thẻ ghi nhớ rồi lật thẻ xem đáp án. Giao diện kính lỏng có vệt sáng chuyển động. Flashcard, ôn tập kiểm tra.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--ink:#14213d;--soft:#4a5878;--bg:#e8eefc;--glass:rgba(255,255,255,.42);--edge:rgba(255,255,255,.85);--blue:#2457e6;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#eef2ff;--soft:#b4bfdd;--bg:#0c1226;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.24);--blue:#8fadff;--on:#0c1226}}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#eef2ff;--soft:#b4bfdd;--bg:#0c1226;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.24);--blue:#8fadff;--on:#0c1226}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
+.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(60px);opacity:.55;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+.b1{background:#7db8ff;top:-15vmax;left:-10vmax}.b2{background:#c9a2ff;top:30vh;right:-18vmax;animation-delay:-7s}.b3{background:#7fe8d2;bottom:-22vmax;left:20vw;animation-delay:-12s}
+@keyframes drift{to{transform:translate(9vw,8vh) scale(1.18)}}
+.glass{position:relative;overflow:hidden;background:var(--glass);border:1px solid var(--edge);border-radius:28px;backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px var(--edge),inset 0 -10px 24px rgba(255,255,255,.08),0 18px 45px rgba(30,50,110,.14)}
+.glass::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--x,-300px) var(--y,-300px),rgba(255,255,255,.35),transparent 70%)}
+.glass::after{content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;pointer-events:none;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:sweep 7s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-60%}85%,100%{left:140%}}
+nav.glass{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:5;max-width:1040px;margin:12px auto;width:calc(100% - 24px);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 22px;border-radius:99px}
+nav b{font-weight:800;overflow-wrap:anywhere}
+.links{display:flex;gap:20px;align-items:center}
+a{color:inherit;text-decoration:none}
+.btn{display:inline-block;border:0;border-radius:99px;padding:12px 24px;font-family:inherit;font-size:1rem;font-weight:700;background:var(--blue);color:var(--on);cursor:pointer;transition:transform .2s;box-shadow:inset 0 1px 2px rgba(255,255,255,.6)}
+.btn:hover{transform:scale(1.05)}
+.alt{background:var(--glass);color:var(--ink);border:1px solid var(--edge)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+section{max-width:1040px;margin:0 auto;padding:64px 20px}
+h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.15;letter-spacing:-.03em;font-weight:800}
+h2{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.25;margin-bottom:28px}
+p{color:var(--soft)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.hero>*{min-width:0}
+.hero p{font-size:1.15rem;margin:18px 0 28px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+#demo{padding:24px}
+#drop{display:block;text-align:center;border:2px dashed var(--blue);border-radius:20px;padding:26px 16px;cursor:pointer}
+#drop.over{background:var(--glass);transform:scale(1.02)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#drop:focus-within{outline:3px solid var(--blue)}
+#card{width:100%;min-height:150px;margin:16px 0;padding:20px;border-radius:20px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font-family:inherit;font-size:1.1rem;font-weight:500;cursor:pointer;overflow-wrap:anywhere;transition:transform .25s}
+#card.flip{transform:rotateX(90deg)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#msg{font-size:.9rem;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+.grid .glass{padding:28px}
+h3{margin-bottom:8px}
+.feat{display:grid;gap:14px}
+.feat div{display:grid;grid-template-columns:1fr 2fr;gap:16px;padding:22px 28px}
+.cta{text-align:center;padding:48px 24px}
+.cta p{margin:0 0 24px}
+details{padding:18px 26px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:700}
+details p{margin-top:10px}
+footer{text-align:center;padding:30px;color:var(--soft)}
+.js .rv{opacity:0;translate:0 24px;transition:opacity .7s,translate .7s}
+.js .rv.in{opacity:1;translate:0}
+@media(max-width:760px){.hero,.feat div{grid-template-columns:1fr}.links a:not(.btn){display:none}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<nav class="glass">
+  <b>NamMoADiDaPhat</b>
+  <div class="links"><a href="#loi-ich">Lợi ích</a><a href="#tinh-nang">Tính năng</a><a href="#faq">FAQ</a><a class="btn" href="#demo">Gửi file</a></div>
+</nav>
+
+<main>
+<section class="hero">
+  <div>
+    <h1>Gửi file ôn tập. Bắt đầu học ngay.</h1>
+    <p>Biến đề cương của bạn thành thẻ ghi nhớ để ôn trước mỗi kỳ kiểm tra.</p>
+    <div class="row"><a class="btn" href="#demo">Dùng thử ngay</a><a class="btn alt" href="#tinh-nang">Xem tính năng</a></div>
+  </div>
+  <div class="glass" id="demo">
+    <label id="drop"><input type="file" id="file" accept=".txt,text/plain"><strong>Thả file .txt vào đây hoặc bấm để chọn</strong><br><small>Mỗi dòng viết theo dạng: câu hỏi: đáp án</small></label>
+    <button id="card" aria-live="polite"></button>
+    <div class="bar"><button class="btn alt" id="prev">Trước</button><span id="count"></span><button class="btn alt" id="next">Tiếp</button></div>
+    <p id="msg" role="status">Đang hiện thẻ mẫu. Bấm vào thẻ để xem đáp án.</p>
+  </div>
+</section>
+
+<section id="loi-ich">
+  <h2>Bớt thời gian chuẩn bị, thêm thời gian ôn</h2>
+  <div class="grid">
+    <div class="glass rv"><h3>Không phải chép tay</h3><p>Đề cương có sẵn trở thành bộ thẻ, bạn không cần gõ lại từng thẻ.</p></div>
+    <div class="glass rv"><h3>Tự kiểm tra trí nhớ</h3><p>Đọc câu hỏi, tự trả lời trong đầu rồi mới lật thẻ để so đáp án.</p></div>
+    <div class="glass rv"><h3>Học ở đâu cũng được</h3><p>Mở trên điện thoại hay máy tính, tranh thủ ôn vài thẻ lúc rảnh.</p></div>
+  </div>
+</section>
+
+<section id="tinh-nang">
+  <h2>Tính năng trong bản dùng thử</h2>
+  <div class="feat">
+    <div class="glass rv"><h3>Kéo và thả file</h3><p>Chọn file .txt hoặc thả thẳng vào khung, thẻ hiện ra ngay.</p></div>
+    <div class="glass rv"><h3>Lật thẻ</h3><p>Bấm vào thẻ để chuyển giữa câu hỏi và đáp án.</p></div>
+    <div class="glass rv"><h3>Riêng tư</h3><p>File được đọc ngay trong trình duyệt, không gửi đi đâu.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="glass cta rv">
+    <h2>Sắp kiểm tra rồi?</h2>
+    <p>Lấy đề cương ra và ôn thử vài câu ngay bây giờ.</p>
+    <a class="btn" href="#demo">Gửi file ôn tập</a>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>Câu hỏi thường gặp</h2>
+  <details class="glass"><summary>Tôi cần chuẩn bị file thế nào?</summary><p>Lưu file dạng .txt (mã UTF-8), mỗi dòng một cặp, ví dụ: Thủ đô của Việt Nam: Hà Nội</p></details>
+  <details class="glass"><summary>Có đọc được Word, PDF hay ảnh không?</summary><p>Bản dùng thử chưa đọc được. Bạn có thể sao chép nội dung sang file .txt.</p></details>
+  <details class="glass"><summary>File của tôi có được lưu lại không?</summary><p>Không. Tải lại trang là bộ thẻ biến mất, lần sau bạn chọn lại file.</p></details>
+  <details class="glass"><summary>Có cần đăng ký tài khoản không?</summary><p>Không. Mở trang là dùng được.</p></details>
+</section>
+</main>
+<footer>NamMoADiDaPhat. Chúc bạn làm bài thật tốt.</footer>
+
+<script>
+document.documentElement.classList.add('js');
+const $=id=>document.getElementById(id);
+let cards=[['Quang hợp tạo ra những gì?','Glucozơ và khí oxi'],['Công thức diện tích hình tròn?','S = πr²'],['Chiến thắng Điện Biên Phủ diễn ra năm nào?','1954']],i=0,back=false;
+function show(){$('card').textContent=cards[i][back?1:0];$('count').textContent=(back?'Đáp án ':'Câu hỏi ')+(i+1)+'/'+cards.length}
+$('card').onclick=()=>{$('card').classList.add('flip');setTimeout(()=>{back=!back;show();$('card').classList.remove('flip')},220)};
+function go(d){i=(i+d+cards.length)%cards.length;back=false;show()}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+async function load(f){
+  if(!f)return;
+  if(!/\.txt$/i.test(f.name)){$('msg').textContent='Chỉ đọc được file .txt. Hãy lưu lại đề cương dưới dạng .txt.';return}
+  try{
+    const list=(await f.text()).split(/\r?\n/).map(l=>{const m=l.match(/^(.+?):\s+(.+)$/);return m&&[m[1].trim(),m[2].trim()]}).filter(Boolean);
+    if(!list.length){$('msg').textContent='Chưa thấy cặp nào. Mỗi dòng cần dạng: câu hỏi: đáp án';return}
+    cards=list;i=0;back=false;show();$('msg').textContent='Đã tạo '+list.length+' thẻ từ '+f.name;
+  }catch(e){$('msg').textContent='Không đọc được file. Hãy thử chọn lại.'}
+}
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+const drop=$('drop');
+['dragover','dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.toggle('over',t==='dragover');if(t==='drop')load(e.dataTransfer.files[0])}));
+document.querySelectorAll('.glass').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--x',e.clientX-r.left+'px');el.style.setProperty('--y',e.clientY-r.top+'px')}));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+show();
+</script>
+</body>
+</html>
